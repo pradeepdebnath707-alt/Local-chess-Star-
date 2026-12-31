@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Synced player profile, Elo rating, Duolingo-style streak metrics, Alpha companion state, and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 64 },
+        "clubName": { "type": "string", "maxLength": 64 },
+        "elo": { "type": "number" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "draws": { "type": "number" },
+        "dailyXp": { "type": "number" },
+        "dailyGoal": { "type": "number" },
+        "streak": { "type": "number" },
+        "freezeShields": { "type": "number" },
+        "amber": { "type": "number" },
+        "influencePoints": { "type": "number" },
+        "alphaXp": { "type": "number" },
+        "alphaTier": { "type": "string", "enum": ["Spark", "Scout", "Knight", "Tactician", "Grandmaster", "Star Sovereign"] },
+        "equippedGear": { "type": "string", "maxLength": 48 },
+        "unlockedGear": { "type": "array" },
+        "solvedPuzzleIds": { "type": "array" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "radarOptIn": { "type": "boolean" },
+        "fuzzRadiusMeters": { "type": "number" },
+        "scanRangeMeters": { "type": "number", "enum": [500, 2000, 5000] },
+        "bio": { "type": "string", "maxLength": 200 },
+        "favoriteOpenings": { "type": "array" },
+        "preferredTimeControls": { "type": "array" },
+        "otpVerified": { "type": "boolean" },
+        "avatarRig": { "type": "string", "enum": ["male", "female", "unisex"] },
+        "avatarColorway": { "type": "string", "enum": ["emerald", "amber", "obsidian", "crimson", "ivory"] },
+        "facialSculpt": {
+          "type": "object",
+          "properties": {
+            "brows": { "type": "number" },
+            "lips": { "type": "number" },
+            "nose": { "type": "number" },
+            "jawline": { "type": "number" }
+          }
+        },
+        "privacyControls": {
+          "type": "object",
+          "properties": {
+            "discoverable": { "type": "boolean" },
+            "exactClub": { "type": "boolean" },
+            "autoAcceptFriends": { "type": "boolean" },
+            "matchAlerts": { "type": "boolean" }
+          }
+        },
+        "avatarAssets": {
+          "type": "object",
+          "properties": {
+            "t2Fox": { "type": "boolean" },
+            "varsityJacket": { "type": "boolean" },
+            "cyberVisor": { "type": "boolean" }
+          }
+        },
+        "socialGraph": {
+          "type": "object",
+          "properties": {
+            "following": { "type": "boolean" },
+            "connected": { "type": "boolean" },
+            "followerCount": { "type": "number" },
+            "connectionCount": { "type": "number" }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "elo", "amber", "influencePoints", "alphaXp", "alphaTier", "theme", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Inline message drawer thread entry scoped to the authenticated player.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "peerName": { "type": "string", "maxLength": 64 },
+        "sender": { "type": "string", "enum": ["player", "peer"] },
+        "body": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "peerName", "sender", "body", "createdAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed chess match record scoped to the authenticated player.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "opponentName": { "type": "string", "maxLength": 64 },
+        "mode": { "type": "string", "enum": ["quick", "ranked", "alpha"] },
+        "result": { "type": "string", "enum": ["win", "loss", "draw"] },
+        "eloDelta": { "type": "number" },
+        "influenceEarned": { "type": "number" },
+        "pgn": { "type": "string", "maxLength": 8000 },
+        "fen": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "opponentName", "mode", "result", "eloDelta", "pgn", "fen", "createdAt"]
+    },
+    "ResearchDossier": {
+      "title": "ResearchDossier",
+      "description": "Saved Alpha AI web-grounded research dossier belonging to a player.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topic": { "type": "string", "maxLength": 240 },
+        "reportMarkdown": { "type": "string", "maxLength": 24000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "topic", "reportMarkdown", "createdAt"]
+    },
+    "HexClaim": {
+      "title": "HexClaim",
+      "description": "Shared territory claim delta for a city hex zone.",
+      "type": "object",
+      "properties": {
+        "zoneId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerClub": { "type": "string", "maxLength": 64 },
+        "influence": { "type": "number" },
+        "contested": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["zoneId", "ownerUid", "ownerClub", "influence", "contested", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/players/{uid}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private player profile and progression document strictly owned by uid."
+    },
+    "/players/{uid}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Player match history subcollection strictly owned by uid."
+    },
+    "/players/{uid}/research/{dossierId}": {
+      "schema": { "$ref": "#/entities/ResearchDossier" },
+      "description": "Saved Alpha AI web-grounded research reports owned by uid."
+    },
+    "/players/{uid}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Inline message drawer history owned by uid."
+    },
+    "/hexClaims/{zoneId}": {
+      "schema": { "$ref": "#/entities/HexClaim" },
+      "description": "Local hex-zone territory ownership updates."
+    }
+  }
+}

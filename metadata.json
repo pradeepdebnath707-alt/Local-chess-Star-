@@ -1,0 +1,6 @@
+{
+  "name": "Local Chess Star",
+  "description": "Hyper-local social chess game featuring hex-zone territory wars, map radar proximity, evolving Alpha AI companion with web-grounded research, and Duolingo-style daily progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --surface: #f4f7f6;
+  --card: #ffffff;
+  --card-alt: #edf2f0;
+  --border: #d5deda;
+  --border-bezel: #bcc9c3;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --emerald: #10b981;
+  --emerald-dark: #047857;
+  --emerald-soft: rgba(16, 185, 129, 0.12);
+  --amber: #f59e0b;
+  --amber-dark: #b45309;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --danger: #e11d48;
+  --danger-dark: #9f1239;
+  --board-light: #e6efe9;
+  --board-dark: #2e6f56;
+  color-scheme: light;
+}
+
+.dark {
+  --surface: #0b1220;
+  --card: #131d31;
+  --card-alt: #1a2740;
+  --border: #24324d;
+  --border-bezel: #070d18;
+  --ink: #f1f5f9;
+  --ink-muted: #94a3b8;
+  --emerald: #10b981;
+  --emerald-dark: #047857;
+  --emerald-soft: rgba(16, 185, 129, 0.16);
+  --amber: #f59e0b;
+  --amber-dark: #b45309;
+  --amber-soft: rgba(245, 158, 11, 0.18);
+  --danger: #fb7185;
+  --danger-dark: #be123c;
+  --board-light: #cbd8d2;
+  --board-dark: #1f5c45;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile 4px Bottom Bezel Depth System */
+.tactile-btn {
+  transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1), filter 110ms ease;
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent !important;
+}
+
+.tactile-btn-emerald {
+  background-color: var(--emerald);
+  color: #042f2e;
+  box-shadow: 0 4px 0 var(--emerald-dark);
+}
+
+.tactile-btn-amber {
+  background-color: var(--amber);
+  color: #451a03;
+  box-shadow: 0 4px 0 var(--amber-dark);
+}
+
+.tactile-btn-neutral {
+  background-color: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 0 var(--border-bezel);
+}
+
+.tactile-btn-danger {
+  background-color: var(--danger);
+  color: #ffffff;
+  box-shadow: 0 4px 0 var(--danger-dark);
+}
+
+.tactile-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 0 var(--border-bezel);
+}
+
+.tactile-card-press {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 0 var(--border-bezel);
+  transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tactile-card-press:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 transparent;
+}
+
+/* Radar Sweep Animation */
+@keyframes radar-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar-sweep {
+  animation: radar-sweep 5s linear infinite;
+}
+
+/* Subtle Pulse for Contested Hexes */
+@keyframes contested-glow {
+  0%, 100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-contested-hex {
+  animation: contested-glow 2.2s ease-in-out infinite;
+}
+
+/* Piece snap transition */
+.chess-square {
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), opacity 120ms ease;
+}
+
+/* Safe area padding for mobile bottom nav */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-radar-sweep,
+  .animate-contested-hex {
+    animation: none;
+  }
+  .tactile-btn,
+  .tactile-card-press,
+  .chess-square {
+    transition: none;
+  }
+}
+
+/* Clean custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

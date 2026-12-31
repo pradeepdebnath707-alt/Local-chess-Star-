@@ -1,0 +1,213 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidPlayerProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'elo', 'amber', 'influencePoints',
+          'alphaXp', 'alphaTier', 'theme', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'clubName', 'elo', 'wins', 'losses', 'draws',
+          'dailyXp', 'dailyGoal', 'streak', 'freezeShields', 'amber',
+          'influencePoints', 'alphaXp', 'alphaTier', 'equippedGear',
+          'unlockedGear', 'solvedPuzzleIds', 'theme', 'radarOptIn',
+          'fuzzRadiusMeters', 'scanRangeMeters', 'bio', 'favoriteOpenings',
+          'preferredTimeControls', 'otpVerified', 'avatarRig', 'avatarColorway',
+          'facialSculpt', 'privacyControls', 'avatarAssets', 'socialGraph',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && (!('clubName' in data) || (data.clubName is string && data.clubName.size() <= 64))
+        && data.elo is number && data.elo >= 100 && data.elo <= 3500
+        && data.amber is number && data.amber >= 0 && data.amber <= 1000000
+        && data.influencePoints is number && data.influencePoints >= 0 && data.influencePoints <= 1000000
+        && data.alphaXp is number && data.alphaXp >= 0 && data.alphaXp <= 1000000
+        && data.alphaTier in ['Spark', 'Scout', 'Knight', 'Tactician', 'Grandmaster', 'Star Sovereign']
+        && data.theme in ['light', 'dark']
+        && (!('wins' in data) || (data.wins is number && data.wins >= 0))
+        && (!('losses' in data) || (data.losses is number && data.losses >= 0))
+        && (!('draws' in data) || (data.draws is number && data.draws >= 0))
+        && (!('dailyXp' in data) || (data.dailyXp is number && data.dailyXp >= 0))
+        && (!('dailyGoal' in data) || (data.dailyGoal is number && data.dailyGoal >= 10 && data.dailyGoal <= 500))
+        && (!('streak' in data) || (data.streak is number && data.streak >= 0))
+        && (!('freezeShields' in data) || (data.freezeShields is number && data.freezeShields >= 0 && data.freezeShields <= 20))
+        && (!('equippedGear' in data) || (data.equippedGear is string && data.equippedGear.size() <= 48))
+        && (!('unlockedGear' in data) || (data.unlockedGear is list && data.unlockedGear.size() <= 30 && (data.unlockedGear.size() == 0 || data.unlockedGear[0] is string)))
+        && (!('solvedPuzzleIds' in data) || (data.solvedPuzzleIds is list && data.solvedPuzzleIds.size() <= 200 && (data.solvedPuzzleIds.size() == 0 || data.solvedPuzzleIds[0] is string)))
+        && (!('radarOptIn' in data) || data.radarOptIn is bool)
+        && (!('fuzzRadiusMeters' in data) || (data.fuzzRadiusMeters is number && data.fuzzRadiusMeters >= 150 && data.fuzzRadiusMeters <= 5000))
+        && (!('scanRangeMeters' in data) || data.scanRangeMeters in [500, 2000, 5000])
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 200))
+        && (!('favoriteOpenings' in data) || (data.favoriteOpenings is list && data.favoriteOpenings.size() <= 10 && (data.favoriteOpenings.size() == 0 || data.favoriteOpenings[0] is string)))
+        && (!('preferredTimeControls' in data) || (data.preferredTimeControls is list && data.preferredTimeControls.size() <= 8 && (data.preferredTimeControls.size() == 0 || data.preferredTimeControls[0] is string)))
+        && (!('otpVerified' in data) || data.otpVerified is bool)
+        && (!('avatarRig' in data) || data.avatarRig in ['male', 'female', 'unisex'])
+        && (!('avatarColorway' in data) || data.avatarColorway in ['emerald', 'amber', 'obsidian', 'crimson', 'ivory'])
+        && (!('facialSculpt' in data) || (
+          data.facialSculpt is map
+          && data.facialSculpt.keys().hasOnly(['brows', 'lips', 'nose', 'jawline'])
+          && data.facialSculpt.brows is number && data.facialSculpt.brows >= -10 && data.facialSculpt.brows <= 10
+          && data.facialSculpt.lips is number && data.facialSculpt.lips >= -10 && data.facialSculpt.lips <= 10
+          && data.facialSculpt.nose is number && data.facialSculpt.nose >= -10 && data.facialSculpt.nose <= 10
+          && data.facialSculpt.jawline is number && data.facialSculpt.jawline >= -10 && data.facialSculpt.jawline <= 10
+        ))
+        && (!('privacyControls' in data) || (
+          data.privacyControls is map
+          && data.privacyControls.keys().hasOnly(['discoverable', 'exactClub', 'autoAcceptFriends', 'matchAlerts'])
+          && data.privacyControls.discoverable is bool
+          && data.privacyControls.exactClub is bool
+          && data.privacyControls.autoAcceptFriends is bool
+          && data.privacyControls.matchAlerts is bool
+        ))
+        && (!('avatarAssets' in data) || (
+          data.avatarAssets is map
+          && data.avatarAssets.keys().hasOnly(['t2Fox', 'varsityJacket', 'cyberVisor'])
+          && data.avatarAssets.t2Fox is bool
+          && data.avatarAssets.varsityJacket is bool
+          && data.avatarAssets.cyberVisor is bool
+        ))
+        && (!('socialGraph' in data) || (
+          data.socialGraph is map
+          && data.socialGraph.keys().hasOnly(['following', 'connected', 'followerCount', 'connectionCount'])
+          && data.socialGraph.following is bool
+          && data.socialGraph.connected is bool
+          && data.socialGraph.followerCount is number && data.socialGraph.followerCount >= 0 && data.socialGraph.followerCount <= 1000000
+          && data.socialGraph.connectionCount is number && data.socialGraph.connectionCount >= 0 && data.socialGraph.connectionCount <= 1000000
+        ))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchRecord(data, uid) {
+      return data.keys().hasAll([
+          'ownerId', 'opponentName', 'mode', 'result', 'eloDelta', 'pgn', 'fen', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'opponentName', 'mode', 'result', 'eloDelta', 'influenceEarned', 'pgn', 'fen', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId.size() <= 128
+        && data.opponentName is string && data.opponentName.size() >= 1 && data.opponentName.size() <= 64
+        && data.mode in ['quick', 'ranked', 'alpha']
+        && data.result in ['win', 'loss', 'draw']
+        && data.eloDelta is number && data.eloDelta >= -200 && data.eloDelta <= 200
+        && (!('influenceEarned' in data) || (data.influenceEarned is number && data.influenceEarned >= 0 && data.influenceEarned <= 1000))
+        && data.pgn is string && data.pgn.size() <= 8000
+        && data.fen is string && data.fen.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidResearchDossier(data, uid) {
+      return data.keys().hasAll(['ownerId', 'topic', 'reportMarkdown', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'topic', 'reportMarkdown', 'createdAt'])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId.size() <= 128
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 240
+        && data.reportMarkdown is string && data.reportMarkdown.size() >= 1 && data.reportMarkdown.size() <= 24000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDirectMessage(data, uid) {
+      return data.keys().hasAll(['ownerId', 'peerName', 'sender', 'body', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'peerName', 'sender', 'body', 'createdAt'])
+        && data.ownerId is string && data.ownerId == uid && data.ownerId.size() <= 128
+        && data.peerName is string && data.peerName.size() >= 1 && data.peerName.size() <= 64
+        && data.sender in ['player', 'peer']
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    function isValidHexClaim(data, zoneId) {
+      return data.keys().hasAll(['zoneId', 'ownerUid', 'ownerClub', 'influence', 'contested', 'updatedAt'])
+        && data.keys().hasOnly(['zoneId', 'ownerUid', 'ownerClub', 'influence', 'contested', 'updatedAt'])
+        && data.zoneId is string && data.zoneId == zoneId && isValidId(data.zoneId)
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.ownerClub is string && data.ownerClub.size() >= 1 && data.ownerClub.size() <= 64
+        && data.influence is number && data.influence >= 0 && data.influence <= 100000
+        && data.contested is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // Player private profile documents
+    match /players/{uid} {
+      allow get: if isValidId(uid) && isVerifiedOwner(uid);
+      allow list: if false;
+      allow create: if isValidId(uid) && isVerifiedOwner(uid)
+        && isValidPlayerProfile(incoming(), uid)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && isVerifiedOwner(uid)
+        && isValidPlayerProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+
+      match /matches/{matchId} {
+        allow get: if isValidId(uid) && isValidId(matchId) && isVerifiedOwner(uid);
+        allow list: if isValidId(uid) && isVerifiedOwner(uid) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(uid) && isValidId(matchId) && isVerifiedOwner(uid)
+          && isValidMatchRecord(incoming(), uid)
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /research/{dossierId} {
+        allow get: if isValidId(uid) && isValidId(dossierId) && isVerifiedOwner(uid);
+        allow list: if isValidId(uid) && isVerifiedOwner(uid) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(uid) && isValidId(dossierId) && isVerifiedOwner(uid)
+          && isValidResearchDossier(incoming(), uid)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(uid) && isValidId(dossierId) && isVerifiedOwner(uid);
+        allow update: if false;
+      }
+
+      match /messages/{messageId} {
+        allow get: if isValidId(uid) && isValidId(messageId) && isVerifiedOwner(uid);
+        allow list: if isValidId(uid) && isVerifiedOwner(uid) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(uid) && isValidId(messageId) && isVerifiedOwner(uid)
+          && isValidDirectMessage(incoming(), uid)
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(uid) && isValidId(messageId) && isVerifiedOwner(uid);
+        allow update: if false;
+      }
+    }
+
+    // Shared hex-zone territory claim snapshots (no PII stored)
+    match /hexClaims/{zoneId} {
+      allow get: if isValidId(zoneId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.influence >= 0;
+      allow create: if isValidId(zoneId) && isSignedIn()
+        && isValidHexClaim(incoming(), zoneId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(zoneId) && isSignedIn()
+        && isValidHexClaim(incoming(), zoneId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'ownerClub', 'influence', 'contested', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}
